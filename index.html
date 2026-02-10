@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>おかえり ♡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            size: 90px;
+        }
+
+        .door-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 0 auto 30px;
+            perspective: 1000px;
+        }
+
+        .door {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+            border-radius: 10px;
+            position: relative;
+            transform-origin: left;
+            transition: transform 1.5s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 4px solid #5a3a1a;
+        }
+
+        .door.open {
+            transform: rotateY(-120deg);
+        }
+
+        .door-knob {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background: gold;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .door-window {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 160px;
+            background: rgba(255, 243, 176, 0.3);
+            border-radius: 10px;
+            border: 3px solid #5a3a1a;
+        }
+
+        .home-interior {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #fff9e6 0%, #ffe6cc 100%);
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 1s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: -1;
+        }
+
+        .photo-frame {
+            width: 180px;
+            height: 180px;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffd89b 0%, #ff9a9e 100%);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 14px;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .photo-placeholder-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .door.open ~ .home-interior {
+            opacity: 1;
+        }
+
+        .welcome-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: rgba(255,255,255,0.9);
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+            animation-delay: 1s;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .click-hint {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            color: white;
+            opacity: 0.8;
+            animation: bounce 2s infinite;
+        }
+
+        .door.open + .click-hint {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: floatHeart 4s ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(-50px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-300px) scale(1.5);
+            }
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleAnim 1.5s ease-out;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                opacity: 1;
+                transform: scale(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(3) rotate(360deg);
+            }
+        }
+
+        .message-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            margin: 0 20px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .message-card.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .message-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .message-card p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .cozy-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: gentleRotate 3s ease-in-out infinite;
+        }
+
+        @keyframes gentleRotate {
+            0%, 100% {
+                transform: rotate(-5deg);
+            }
+            50% {
+                transform: rotate(5deg);
+            }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" onclick="toggleSound()">🔊 Sound: ON</button>
+    
+    <div class="container">
+        <div class="door-container">
+            <div class="click-hint">👆 Click the door</div>
+            <div class="door" onclick="openDoor()">
+                <div class="door-window"></div>
+                <div class="door-knob"></div>
+            </div>
+            <div class="home-interior">
+                <!-- PHOTO FRAME - Replace the src with your image URL -->
+                <div class="photo-frame">
+                    <img src="yaya.jfif"alt="haha"
+                    <!-- Option 1: Use your own image by replacing the src below -->
+                    <!-- <img src="yaya" alt="Photo"> -->
+                    
+                    <!-- Option 2: Default placeholder (remove this div when you add your image) -->
+                    <div class="yaya.jfif"alt>
+                        <div class="photo-placeholder-icon">📸</div>
+                        <div></div>
+                    </div>
+                </div>
+                
+                <div class="cozy-icon">🏡</div>
+                <div style="font-size: 40px; color: #667eea; font-weight: bold;">おかえり！</div>
+                <div style="font-size: 18px; color: #251818; margin-top: 10px;">Welcome home ♡</div>
+            </div>
+        </div>
+        
+        <div class="message-card" id="messageCard">
+            <h2>You did amazing today! 🌟</h2>
+            <p>
+                Work is done, and now it's time to relax and be proud of everything you accomplished. 
+                You worked so hard, and I'm thinking of you from far away. 
+                <br><br>
+                Take a deep breath, put your feet up, and know that someone is cheering for you always. 
+                <br><br>
+                I can't wait until we can say おかえり in person. Until then, this little door is always open for you. ♡
+                <br><br>
+                <strong>Rest well tonight. You earned it! 💕</strong>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let doorOpened = false;
+        let soundEnabled = true;
+
+        // Audio context for chime sound
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playChime() {
+            if (!soundEnabled) return;
+
+            const now = audioContext.currentTime;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(800, now);
+            oscillator.frequency.exponentialRampToValueAtTime(400, now + 0.5);
+
+            gainNode.gain.setValueAtTime(0.3, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.5);
+        }
+
+        function playWarmTone() {
+            if (!soundEnabled) return;
+
+            const now = audioContext.currentTime;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(523.25, now); // C5
+            gainNode.gain.setValueAtTime(0.2, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1);
+
+            oscillator.start(now);
+            oscillator.stop(now + 1);
+
+            // Second note
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.setValueAtTime(659.25, audioContext.currentTime); // E5
+                gain2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                osc2.start();
+                osc2.stop(audioContext.currentTime + 1);
+            }, 200);
+        }
+
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '♡';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            heart.style.color = `hsl(${Math.random() * 60 + 320}, 100%, ${Math.random() * 20 + 70}%)`;
+            document.body.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 4000);
+        }
+
+        function createSparkles(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                const angle = (Math.PI * 2 * i) / 12;
+                const distance = 50 + Math.random() * 50;
+                sparkle.style.left = x + Math.cos(angle) * distance + 'px';
+                sparkle.style.top = y + Math.sin(angle) * distance + 'px';
+                document.body.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), 1500);
+            }
+        }
+
+        function openDoor() {
+            if (doorOpened) return;
+            doorOpened = true;
+
+            const door = document.querySelector('.door');
+            door.classList.add('open');
+            
+            playChime();
+
+            // Create visual effects
+            const rect = door.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            createSparkles(centerX, centerY);
+
+            // Floating hearts
+            setTimeout(() => {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        createHeart(
+                            centerX + (Math.random() - 0.5) * 100,
+                            centerY + (Math.random() - 0.5) * 100
+                        );
+                    }, i * 200);
+                }
+            }, 500);
+
+            // Show message card
+            setTimeout(() => {
+                document.getElementById('messageCard').classList.add('show');
+                playWarmTone();
+            }, 1500);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.querySelector('.sound-toggle');
+            btn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        }
+
+        // Add some ambient floating hearts
+        setInterval(() => {
+            if (doorOpened) {
+                createHeart(
+                    Math.random() * window.innerWidth,
+                    window.innerHeight + 20
+                );
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
